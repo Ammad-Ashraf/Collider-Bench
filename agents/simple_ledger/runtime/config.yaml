@@ -1,0 +1,4 @@
+c5_tolerance: 0.05
+max_bounces: 3
+fixed_by: decision 0016
+from: experiments/02-study-a/config.yaml

@@ -221,3 +221,27 @@ def test_validate_api_auth_env_passes_when_no_auth_field():
 def test_validate_api_auth_env_passes_for_unregistered_runner_provider():
     # No entry in _API_AUTH_ENV → no-op (e.g. gemini, codex).
     validate_api_auth_env({"auth": "api", "runner": "gemini"}, environ={})
+
+
+# ── trust-layer fork: auth="token" ─────────────────────────────────────────
+
+
+def test_token_auth_requires_oauth_token_env():
+    cfg = {"agent": "simple", "runner": "claude", "auth": "token"}
+    validate_config(cfg, source="test")
+    with pytest.raises(ValueError, match="CLAUDE_CODE_OAUTH_TOKEN"):
+        validate_api_auth_env(cfg, environ={})
+    validate_api_auth_env(cfg, environ={"CLAUDE_CODE_OAUTH_TOKEN": "present"})
+
+
+def test_token_auth_copies_nothing_from_host_home(tmp_path):
+    from agent_runtime.vendors import CLAUDE_SPEC
+    from agent_runtime.runner_spec import DeclarativeRunner
+
+    prep = DeclarativeRunner(CLAUDE_SPEC).prepare_launch(tmp_path, config={"auth": "token"})
+    assert prep.home_dir_name == ".claude_token_home"
+    assert list(prep.home_files) == []
+    assert list(prep.home_credential_files) == []
+    assert "CLAUDE_CODE_OAUTH_TOKEN" in prep.secret_env_names
+    assert "ANTHROPIC_API_KEY" not in prep.secret_env_names
+    assert prep.env["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"

@@ -43,7 +43,7 @@ ALLOWED_CONFIG_KEYS: dict[str, tuple[type, ...]] = {
 _ALLOWED_AGENTS = {"simple"}
 _ALLOWED_RUNNERS = {"claude", "codex", "gemini", "aider", "forge"}
 _ALLOWED_PROVIDERS = {"anthropic", "openai", "google", "deepseek"}
-_ALLOWED_AUTH = {"oauth", "api"}
+_ALLOWED_AUTH = {"oauth", "api", "token"}
 _ALLOWED_COMPUTE = {"", "local", "slurm", "perlmutter"}
 _ALLOWED_EFFORT_LABELS = {"low", "medium", "high", "max", "xhigh"}
 _ALLOWED_SANDBOX = {"auto", "apptainer", "singularity", "podman", "docker", "none"}
@@ -185,6 +185,18 @@ def load_config(path: str | os.PathLike | None) -> dict:
 
 def validate_api_auth_env(cfg: dict, environ: dict[str, str] | None = None) -> None:
     """Fail early when a config requests API-key auth but required env is absent."""
+    if cfg.get("auth") == "token":
+        # trust-layer fork: subscription login from a long-lived `claude setup-token`
+        # token, so measured runs never share a rotating login with anything else.
+        env = environ if environ is not None else os.environ
+        if str(cfg.get("runner") or "claude") != "claude":
+            raise ValueError("auth='token' is only supported for runner 'claude'")
+        if not env.get("CLAUDE_CODE_OAUTH_TOKEN"):
+            raise ValueError(
+                "auth='token' requires CLAUDE_CODE_OAUTH_TOKEN (create it once with "
+                "`claude setup-token`)"
+            )
+        return
     if cfg.get("auth") != "api":
         return
     runner = str(cfg.get("runner") or "")

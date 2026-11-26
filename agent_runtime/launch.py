@@ -59,8 +59,9 @@ def _parse_args(agent_name: str, argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--auth",
         default=None,
-        choices=["oauth", "api"],
-        help="Runner auth mode. Claude supports oauth (default) and api.",
+        choices=["oauth", "api", "token"],
+        help="Runner auth mode. Claude supports oauth (default), api and token "
+        "(CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`; trust-layer fork).",
     )
     parser.add_argument("--run-name", default="", help="Custom run directory name")
     return parser.parse_args(argv), parser

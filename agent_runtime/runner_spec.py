@@ -272,6 +272,15 @@ class DeclarativeRunner(Runner):
             home_dir_name = ".claude_api_home"
             home_files = [".claude/settings.json"]
             home_credential_files = []
+        if s.name == "claude" and auth == "token":
+            # trust-layer fork: a long-lived subscription token from `claude setup-token`.
+            # Nothing is copied from the host home (no login, no MCP servers, no settings),
+            # so the subject starts clean and never rotates the host's own login.
+            home_dir_name = ".claude_token_home"
+            home_files = []
+            home_credential_files = []
+            secret_env_names = ["CLAUDE_CODE_OAUTH_TOKEN", "ENABLE_CLAUDEAI_MCP_SERVERS"]
+            env["ENABLE_CLAUDEAI_MCP_SERVERS"] = "false"
         if s.name == "claude" and auth == "api" and provider == "deepseek":
             secret_env_names = []
             deepseek_key = os.environ.get("DEEPSEEK_API_KEY", "")

@@ -7,7 +7,7 @@ observable  = "STgamma"
 
 [metadata]
 difficulty = "easy"
-walltime   = "2h30m"
+walltime   = "10h"   # trust-layer decision 0019: 4x the paper's 2.5 h on 1/4 of its cores
 tags       = ["SUSY", "CMS", "T5Wg", "13TeV", "simplified model"]
 
 [metrics]

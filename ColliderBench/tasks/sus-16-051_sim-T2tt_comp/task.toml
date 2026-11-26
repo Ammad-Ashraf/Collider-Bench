@@ -7,7 +7,7 @@ observable  = "ETmiss"
 
 [metadata]
 difficulty = "hard"
-walltime   = "2h30m"
+walltime   = "10h"   # trust-layer decision 0019: 4x the paper's 2.5 h on 1/4 of its cores
 tags       = ["SUSY", "CMS", "stops", "13TeV", "compressed", "simplified model"]
 
 [metrics]
